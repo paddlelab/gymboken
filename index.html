@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gymboken</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gymboken">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f1eefe;--ink:#2a2257;--mute:#5d5785;--line:#e3e5e8;--soft:#f3f4f6;--appink:#16181b;--appmute:#5d636b;--hero:#147a72;--heromute:#bfe9e3;--track:#3a958d;--hi:#d9c8ff;--old:#8fd3ca;--acc:#7344d6;--chip:#147a72}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--appink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:560px;margin:0 auto;background:#fff;min-height:100vh}
+@media(min-width:600px){.app{margin:24px auto;min-height:0;border-radius:24px;box-shadow:0 0 0 1px #d9d2fa}}
+header{position:sticky;top:0;z-index:5;background:#fff;padding:28px 16px 10px;border-bottom:1px solid var(--line)}
+@media(min-width:600px){header{border-radius:24px 24px 0 0}}
+h1{font:800 30px/1 'Barlow Condensed',sans-serif;margin:0 0 10px;color:var(--ink)}
+select,input{font:inherit;font-size:16px;color:var(--appink);background:#fff;border:1px solid #c9cdd3;border-radius:10px;padding:8px 10px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;font:600 15px Barlow;padding:9px 4px;border-radius:9px;cursor:pointer;color:var(--appmute);min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--appink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.pane{padding:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:600 14px Barlow;cursor:pointer;color:var(--appink);min-height:38px}
+.chips button[aria-pressed=true]{background:var(--chip);border-color:var(--chip);color:#fff}
+.chips .add{border-style:dashed;color:var(--appmute)}
+.newex{display:flex;gap:6px;margin:6px 0 4px}.newex input{flex:1}.newex .btn{min-height:42px;padding:8px 12px}
+.last{margin-top:12px;background:var(--hero);color:#fff;border-radius:16px;padding:14px 16px}
+.last small{color:var(--heromute);font-size:13px}
+.last .exn{display:block;font:700 22px/1.2 'Barlow Condensed';color:#fff;margin-bottom:2px}
+.big{font:800 52px/1 'Barlow Condensed';letter-spacing:-.01em;margin:4px 0 2px}
+.big span{font-size:24px;color:var(--heromute);font-weight:700}
+.last .sets{font-size:14px;color:#fff}
+.hist{margin-top:12px;display:grid;gap:5px}
+.hrow{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px;color:var(--heromute)}
+.bar{height:12px;border-radius:3px;background:var(--track);position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--hi)}
+.hrow:not(:first-child) .bar b{background:var(--old)}
+.hrow em{font-style:normal;color:#fff;font-weight:600;white-space:nowrap;text-align:right}
+.none{color:var(--heromute);font-size:15px;margin:6px 0 0}
+h3{font:700 22px/1.1 'Barlow Condensed';margin:18px 0 8px}
+.note{font-size:13px;color:var(--appmute);margin:0 0 10px}
+.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;margin-bottom:8px}
+.set .n{font:700 18px 'Barlow Condensed';color:var(--appmute)}
+.field{display:flex;align-items:center;border:1px solid #c9cdd3;border-radius:10px;overflow:hidden}
+.field input{border:0;width:100%;text-align:center;padding:9px 2px;border-radius:0}
+.field span{font-size:13px;color:var(--appmute);padding-right:8px}
+.x{border:0;background:var(--soft);border-radius:10px;height:40px;cursor:pointer;font-size:18px;color:var(--appmute)}
+.row2{display:flex;gap:8px;margin-top:4px}
+.btn{border:0;border-radius:12px;padding:12px 14px;font:700 16px Barlow;cursor:pointer;min-height:46px}
+.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:var(--soft);color:var(--appink)}
+.go{background:var(--acc);color:#fff;flex:1}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px;background:#e8f6ee;color:#11613a}
+.msg.bad{background:#fdecea;color:#8a1c13}
+.day{border-top:1px solid var(--line);padding:10px 0}
+.day h4{margin:0 0 4px;font:700 18px 'Barlow Condensed'}
+.day div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.day div span:last-child{color:var(--appmute);text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;font-size:13px;color:var(--appmute)}
+.kpi b{font:800 26px/1.1 'Barlow Condensed';white-space:nowrap}
+.kpi b.up,.kpi small.upc{color:var(--chip)}.kpi small.upc{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i,.dot{display:inline-block;width:12px;height:12px;border-radius:50%}
+.dot{width:9px;height:9px;margin-right:5px}
+.chart{position:relative;height:200px;margin-top:10px;background:var(--soft);border-radius:12px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.pbcard{margin-top:12px;background:var(--hero);color:#fff;border-radius:16px;padding:14px 16px}
+.pbcard>small{color:var(--heromute);font-size:13px}
+.pbrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.18)}
+.pbrow:first-of-type{border-top:0}
+.pbrow span{font-size:15px}.pbrow b{font:800 32px/1.1 'Barlow Condensed';text-align:right;white-space:nowrap}
+.pbrow small{grid-column:1/-1;color:var(--heromute);font-size:13px}
+.hint{margin-top:10px;background:#f4efff;border-radius:10px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hint button{border:0;background:var(--acc);color:#fff;border-radius:9px;padding:8px 12px;font:700 14px Barlow;cursor:pointer}
+.pbform{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.pbform label{font-size:13px;color:var(--appmute);display:grid;gap:3px}
+.pbform input{width:100%}
+.pbt{display:grid;gap:6px}
+.pbt button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:600 15px Barlow;text-align:left;cursor:pointer;color:var(--appink);min-height:44px}
+.pbt button[aria-pressed=true]{border:2px solid var(--chip);background:#eaf6f4}
+.list div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.list span:last-child{color:var(--appmute);text-align:right}
+.list b{font-weight:600}
+.datef{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:14px;font-weight:600}
+.datef input{flex:0 1 auto}
+.setup{padding:20px 16px 28px}
+.setup h2{font:800 28px/1.1 'Barlow Condensed';margin:0 0 8px;color:var(--ink)}
+.setup p{margin:0 0 12px;color:var(--appmute);font-size:15px}
+.setup input{width:100%;margin:4px 0 12px}
+.setup .btn{width:100%}
+.foot{padding:8px 16px 24px;text-align:center}
+.foot button{border:0;background:none;color:var(--appmute);font:500 13px Barlow;text-decoration:underline;cursor:pointer;padding:8px}
+.loading{padding:48px 16px;text-align:center;color:var(--appmute)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Gymboken</h1>
+    <div class="seg" role="group" aria-label="Vy">
+      <button id="t-log" aria-pressed="true">Logga pass</button>
+      <button id="t-hist" aria-pressed="false">Historik</button>
+      <button id="t-stat" aria-pressed="false">Statistik</button>
+    </div>
+  </header>
+  <form class="setup" id="setup" hidden>
+    <h2>Koppla till ditt kalkylark</h2>
+    <p>Klistra in länken till Gymbokens skript. Den slutar på <b>/exec</b>. Du behöver bara göra det en gång på den här telefonen.</p>
+    <label for="url" style="font-size:14px;font-weight:600">Länk</label>
+    <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <button class="btn go" type="submit" id="connect">Koppla</button>
+    <div class="msg bad" id="seterr" hidden></div>
+  </form>
+  <div class="loading" id="loading" hidden>Hämtar dina pass …</div>
+  <div id="log" hidden>
+    <div class="pane">
+      <div class="chips" id="exChips" role="group" aria-label="Övning"></div>
+      <form class="newex" id="newex" hidden><input id="exname" aria-label="Namn på ny övning" placeholder="T.ex. Utfallssteg" maxlength="40"><button class="btn go" type="submit">Lägg till</button></form>
+      <div class="last" id="last"></div>
+      <h3>Dagens set</h3>
+      <p class="note">Skriv 0 kg för övningar med bara kroppsvikt.</p>
+      <label class="datef" for="logd"><span>Datum för passet</span><input id="logd" type="date"></label>
+      <div id="sets"></div>
+      <div class="row2"><button class="btn ghost" id="addSet" type="button">+ Lägg till set</button><button class="btn go" id="save" type="button">Spara</button></div>
+      <div class="msg" id="ok" hidden></div>
+    </div>
+  </div>
+  <div class="pane" id="person" hidden></div>
+  <div class="pane" id="stats" hidden></div>
+  <div class="foot" id="foot" hidden><button type="button" id="relink">Byt länk till kalkylarket</button></div>
+</div>
+
+<script>
+{
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>{const p=String(s).split('-');return (+p[2])+' '+MON[+p[1]-1]};
+const kg=w=>String(w).replace('.',',');
+const wt=w=>w>0?kg(w)+' kg':'Kroppsvikt';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* Server: Gymbokens Apps Script-länk, sparad i den här telefonen. Länken står aldrig i koden. */
+const KEY='gymboken-url';
+const store={get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
+let URL_=store.get();
+const validUrl=u=>/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u);
+function api(fn,arg,url){
+  return fetch(url||URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,arg})})
+    .then(r=>{if(!r.ok)throw new Error('Servern svarade med fel '+r.status+'.');return r.json()})
+    .catch(e=>{throw (e instanceof SyntaxError||e.name==='TypeError')?'Kunde inte nå kalkylarket. Kontrollera länken och internetanslutningen.':(e.message||String(e))})
+    .then(res=>{if(!res||!res.ok)throw (res&&res.error)||'Okänt fel.';return res.data});
+}
+
+let D={ex:[],rows:[],pb:[]};
+const S={tab:'log',ex:'',sets:[],hx:'Alla',sx:'',pbt:null,busy:false};
+
+const TYPES=[{k:'1rm',l:'Tyngst på 1 rep',s:'1 rep'},{k:'max',l:'Max antal reps',s:'Max antal'},{k:'90s',l:'Max antal på 90 sek',s:'Max på 90 sek'}];
+const better=(a,b)=>!b||a.w>b.w||(a.w===b.w&&a.r>b.r);
+const bestOf=list=>list.reduce((m,x)=>better(x,m)?x:m,null);
+const isBW=e=>{const a=D.rows.filter(x=>x.e===e);return a.length>0&&a.every(x=>x.w===0)};
+const betterReps=(a,b)=>!b||a.r>b.r||(a.r===b.r&&a.w>b.w);
+const pbOf=(e,t)=>D.pb.filter(p=>p.e===e&&p.t===t).reduce((m,x)=>(t==='1rm'?better(x,m):betterReps(x,m))?x:m,null);
+const pbCand=(t,list)=>t==='1rm'?bestOf(list.filter(x=>x.r===1&&x.w>0)):t==='max'?bestOf(list.filter(x=>x.w===0)):null;
+const withW=x=>x.w>0?' med '+kg(x.w)+' kg':'';
+const fmtPB=x=>x.t==='1rm'?kg(x.w)+' kg på 1 rep':x.t==='max'?x.r+' reps, max antal'+withW(x):x.r+' reps på 90 sek'+withW(x);
+
+function sessions(e){
+  const by={};
+  D.rows.filter(r=>r.e===e).forEach(r=>{(by[r.d]=by[r.d]||[]).push(r)});
+  return Object.keys(by).sort().reverse().map(d=>({d,sets:by[d].sort((a,b)=>a.s-b.s),top:Math.max(...by[d].map(x=>x.w))}));
+}
+function summary(sets){
+  const ws=[...new Set(sets.map(x=>x.w))];
+  if(ws.length===1)return sets.length+' set × '+sets.map(x=>x.r).join('/')+' reps';
+  return sets.map(x=>(x.w>0?kg(x.w):'kv')+'×'+x.r).join(', ');
+}
+function prefill(){
+  const day=($('logd')&&$('logd').value)||iso(new Date());
+  const s=sessions(S.ex).find(x=>x.d<day);
+  S.sets=s?s.sets.map(x=>({w:x.w,r:x.r})):[{w:'',r:''},{w:'',r:''},{w:'',r:''}];
+}
+function msg(text,bad){const m=$('ok');m.hidden=!text;m.textContent=text||'';m.classList.toggle('bad',!!bad)}
+
+function renderLast(){
+  const ss=sessions(S.ex);
+  if(!ss.length){$('last').innerHTML=`<b class="exn">${esc(S.ex)}</b><p class="none">Inga tidigare pass på den här övningen. Fyll i vikten du kör idag.</p>`;return}
+  const L=ss[0],six=ss.slice(0,6),bw=six.every(s=>s.top===0);
+  const val=s=>bw?s.sets.reduce((a,x)=>a+x.r,0):s.top,max=Math.max(1,...six.map(val));
+  $('last').innerHTML=`<b class="exn">${esc(S.ex)}</b><small>Förra passet · ${nice(L.d)}</small>
+    <div class="big">${L.top>0?kg(L.top)+' <span>kg</span>':'<span style="font-size:40px;color:#fff">Kroppsvikt</span>'}</div>
+    <div class="sets">${esc(summary(L.sets))}</div>
+    <div class="hist">${six.map(s=>`<div class="hrow"><span>${nice(s.d)}</span><div class="bar"><b style="width:${(val(s)/max*100).toFixed(1)}%"></b></div><em>${bw?s.sets.reduce((a,x)=>a+x.r,0)+' reps':(b=>kg(b.w)+' kg × '+b.r)(bestOf(s.sets))}</em></div>`).join('')}</div>`;
+}
+function renderSets(){
+  $('sets').innerHTML=S.sets.map((s,i)=>`<div class="set"><span class="n">${i+1}</span>
+    <label class="field"><input inputmode="decimal" aria-label="Vikt set ${i+1}" value="${esc(kg(s.w))}" data-i="${i}" data-k="w"><span>kg</span></label>
+    <label class="field"><input inputmode="numeric" aria-label="Reps set ${i+1}" value="${esc(s.r)}" data-i="${i}" data-k="r"><span>reps</span></label>
+    <button class="x" type="button" data-del="${i}" aria-label="Ta bort set ${i+1}">×</button></div>`).join('');
+}
+function renderHist(){
+  const mine=D.rows.filter(r=>S.hx==='Alla'||r.e===S.hx);
+  const used=['Alla',...D.ex.filter(e=>D.rows.some(r=>r.e===e))];
+  const days=[...new Set(mine.map(r=>r.d))].sort().reverse();
+  const nPass=new Set(D.rows.map(r=>r.d)).size;
+  $('person').innerHTML=`<h3 style="margin-top:0">Hela historiken</h3>
+    <p class="note">${nPass} ${nPass===1?'pass loggat':'pass loggade'}</p>
+    <div class="chips">${used.map(e=>`<button aria-pressed="${e===S.hx}" data-h="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+    ${days.map(d=>{const ex=[...new Set(mine.filter(r=>r.d===d).map(r=>r.e))];
+      return `<div class="day"><h4>${nice(d)} ${d.slice(0,4)}</h4>${ex.map(e=>{const st=mine.filter(r=>r.d===d&&r.e===e).sort((a,b)=>a.s-b.s);
+        return `<div><span>${esc(e)}</span><span>${wt(Math.max(...st.map(x=>x.w)))} · ${esc(summary(st))}</span></div>`}).join('')}</div>`}).join('')||'<p class="note" style="margin-top:12px">Inga pass loggade än. Börja under Logga pass.</p>'}`;
+}
+
+const BANDS=[{k:'1–2',lo:1,hi:2,c:'#7344d6'},{k:'3–5',lo:3,hi:5,c:'#147a72'},{k:'6–8',lo:6,hi:8,c:'#d0478f'},{k:'9–12',lo:9,hi:12,c:'#c27400'}];
+let chartArgs=null;
+function renderStats(){
+  const e=S.sx,all=D.rows.filter(x=>x.e===e),days=[...new Set(all.map(x=>x.d))].sort();
+  const bw=all.length>0&&all.every(x=>x.w===0);
+  let html=`<h3 style="margin-top:0">Statistik</h3><div class="chips">${D.ex.map(x=>`<button aria-pressed="${x===e}" data-sx="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  let series=[];
+  if(!all.length){html+=`<p class="note" style="margin-top:12px">Inga pass loggade på ${esc(e)} än.</p>`}
+  else if(bw){
+    const pts=days.map(d=>({d,v:Math.max(...all.filter(x=>x.d===d).map(x=>x.r))}));
+    series=[{k:'Flest reps i ett set',c:'#147a72',pts}];
+    const best=Math.max(...pts.map(p=>p.v)),diff=pts[pts.length-1].v-pts[0].v;
+    html+=`<div class="kpis">
+      <div class="kpi"><small>Pass loggade</small><b>${days.length}</b></div>
+      <div class="kpi"><small>Set totalt</small><b>${all.length}</b></div>
+      <div class="kpi"><small>Flest reps i ett set</small><b>${best}</b></div>
+      <div class="kpi"><small>Sedan ${nice(days[0])}</small><b class="${diff>0?'up':''}">${diff>0?'+':diff===0?'±':''}${diff} reps</b></div></div>
+    <div class="legend"><span><i style="background:#147a72"></i>Flest reps i ett set per pass</span></div>
+    <div class="chart" id="chart" role="img" aria-label="${esc(e)}: flest reps i ett set per pass"></div>`;
+  } else {
+    series=BANDS.map(b=>({k:b.k+' reps',c:b.c,pts:days.map(d=>{const st=all.filter(x=>x.d===d&&x.r>=b.lo&&x.r<=b.hi);return st.length?{d,v:Math.max(...st.map(x=>x.w))}:null}).filter(Boolean)}));
+    const kp=series.map(sr=>{
+      if(!sr.pts.length)return `<div class="kpi"><small><i class="dot" style="background:${sr.c}"></i>Bästa ${sr.k}</small><b style="color:var(--appmute)">–</b></div>`;
+      const best=Math.max(...sr.pts.map(p=>p.v)),diff=sr.pts[sr.pts.length-1].v-sr.pts[0].v;
+      return `<div class="kpi"><small><i class="dot" style="background:${sr.c}"></i>Bästa ${sr.k}</small><b>${kg(best)} kg</b>${sr.pts.length>1?`<small class="${diff>0?'upc':''}">${diff>0?'+':diff===0?'±':''}${kg(diff)} kg sedan ${nice(sr.pts[0].d)}</small>`:'<small>1 pass</small>'}</div>`;
+    }).join('');
+    const out=all.filter(x=>!BANDS.some(b=>x.r>=b.lo&&x.r<=b.hi)).length;
+    html+=`<div class="kpis">${kp}</div>
+    <div class="legend">${series.map(sr=>`<span><i style="background:${sr.c}"></i>${sr.k}</span>`).join('')}</div>
+    <div class="chart" id="chart" role="img" aria-label="${esc(e)}: tyngsta vikt per pass för 1–2, 3–5, 6–8 och 9–12 reps"></div>
+    <p class="note" style="margin-top:6px">${days.length} pass och ${all.length} set loggade. Varje punkt är passets tyngsta set inom intervallet.${out?` ${out} set med fler än 12 reps visas inte i grafen.`:''}</p>`;
+  }
+  const pt=S.pbt||(isBW(e)?'max':'1rm'),hist=D.pb.filter(p=>p.e===e).sort((a,b)=>b.d.localeCompare(a.d));
+  const have=TYPES.map(T=>[T,pbOf(e,T.k)]).filter(x=>x[1]);
+  html+=`<div class="pbcard"><small>Personbästa · ${esc(e)}</small>${have.length?have.map(([T,p])=>`<div class="pbrow"><span>${T.s}</span><b>${p.t==='1rm'?kg(p.w)+' kg':p.r+' reps'}</b><small>${p.t!=='1rm'&&p.w>0?'Med '+kg(p.w)+' kg · ':''}${nice(p.d)} ${p.d.slice(0,4)}</small></div>`).join(''):'<p class="none">Inget PB registrerat än.</p>'}</div>`;
+  ['1rm','max'].forEach(t=>{const l=pbCand(t,all),pb=pbOf(e,t);if(l&&(pb||t==='1rm'||isBW(e))&&!(pb&&pb.w>0&&t==='max')&&(t==='1rm'?better(l,pb):betterReps(l,pb)))html+=`<div class="hint"><span>Du har loggat ${t==='1rm'?kg(l.w)+' kg på 1 rep':l.r+' reps i ett set'} ${nice(l.d)}${pb?', bättre än ditt PB':''}.</span><button type="button" data-usepb="${t}">Spara som PB</button></div>`});
+  html+=`<form class="pbform" id="pbform"><b style="font:700 18px 'Barlow Condensed';margin-top:6px">Registrera nytt PB</b>
+    <div class="pbt" role="group" aria-label="Typ av PB">${TYPES.map(T=>`<button type="button" data-pbt="${T.k}" aria-pressed="${pt===T.k}">${T.l}</button>`).join('')}</div>
+    ${pt==='1rm'?'<label>Vikt (kg) på 1 rep<input id="pbw" inputmode="decimal"></label>':`<label>${pt==='90s'?'Antal reps på 90 sekunder':'Max antal reps'}<input id="pbr" inputmode="numeric"></label><label>Vikt (kg), om du använder extra vikt<input id="pbw2" inputmode="decimal" placeholder="Lämna tomt för kroppsvikt"></label>`}
+    <label>Datum<input id="pbd" type="date" value="${iso(new Date())}"></label>
+    <button class="btn go" type="submit" id="pbsave">Spara PB</button><div class="msg bad" id="pberr" hidden></div></form>`;
+  if(hist.length)html+=`<h3>Tidigare PB</h3><div class="list">${hist.map(p=>`<div><span>${nice(p.d)} ${p.d.slice(0,4)}</span><span>${fmtPB(p)}</span></div>`).join('')}</div>`;
+  const allpb=D.ex.flatMap(x=>TYPES.map(T=>[x,pbOf(x,T.k)]).filter(y=>y[1]));
+  html+=`<h3>Alla PB</h3><div class="list">${allpb.length?allpb.map(([x,p])=>`<div><b>${esc(x)}</b><span>${fmtPB(p)}</span></div>`).join(''):'<p class="note">Inga PB än.</p>'}</div>`;
+  $('stats').innerHTML=html;
+  chartArgs=all.length?[series.filter(sr=>sr.pts.length),days,bw]:null;
+  if(chartArgs)drawChart(...chartArgs);
+}
+function drawChart(series,days,bw){
+  const el=$('chart');if(!el)return;
+  const W=el.clientWidth,H=el.clientHeight,L=40,R=16,T=16,B=26;
+  const vals=series.flatMap(sr=>sr.pts.map(p=>p.v));
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=1;hi+=1}
+  const pad=(hi-lo)*.12;lo=Math.max(0,lo-pad);hi+=pad;
+  const t=d=>new Date(d+'T12:00').getTime(),t0=t(days[0]),t1=t(days[days.length-1]);
+  const x=d=>t1===t0?(L+W-R)/2:L+(t(d)-t0)*(W-L-R)/(t1-t0),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const step=bw?1:2.5,ticks=[...new Set([lo,(lo+hi)/2,hi].map(v=>Math.round(v/step)*step))];
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Barlow" font-size="13">
+    ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#d9d4ee"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" fill="#5d636b">${kg(v)}</text>`).join('')}
+    ${series.map(sr=>`<polyline points="${sr.pts.map(p=>x(p.d).toFixed(1)+','+y(p.v).toFixed(1)).join(' ')}" fill="none" stroke="${sr.c}" stroke-width="2.5" stroke-linejoin="round"/>${sr.pts.map(p=>`<circle cx="${x(p.d)}" cy="${y(p.v)}" r="4" fill="${sr.c}" stroke="#f3f4f6" stroke-width="1.5"/>`).join('')}`).join('')}
+    <text x="${L}" y="${H-7}" fill="#5d636b">${nice(days[0])}</text>${days.length>1?`<text x="${W-R}" y="${H-7}" text-anchor="end" fill="#5d636b">${nice(days[days.length-1])}</text>`:''}
+  </svg>`;
+}
+window.addEventListener('resize',()=>{if(S.tab==='stat'&&chartArgs)drawChart(...chartArgs)});
+
+function render(){
+  $('log').hidden=S.tab!=='log';$('person').hidden=S.tab!=='hist';$('stats').hidden=S.tab!=='stat';
+  ['log','hist','stat'].forEach(k=>$('t-'+k).setAttribute('aria-pressed',S.tab===k));
+  if(S.tab==='log'){
+    $('exChips').innerHTML=D.ex.map(e=>`<button aria-pressed="${e===S.ex}" data-e="${esc(e)}">${esc(e)}</button>`).join('')+'<button class="add" data-add>+ Egen övning</button>';
+    renderLast();renderSets();
+  } else if(S.tab==='hist')renderHist();
+  else renderStats();
+}
+
+$('t-log').onclick=()=>{S.tab='log';render()};
+$('t-hist').onclick=()=>{S.tab='hist';render()};
+$('t-stat').onclick=()=>{S.tab='stat';S.sx=S.ex;S.pbt=null;render()};
+document.addEventListener('click',ev=>{
+  const t=ev.target;
+  if(t.closest('[data-add]')){$('newex').hidden=!$('newex').hidden;if(!$('newex').hidden)$('exname').focus();return}
+  const c=t.closest('[data-e]');if(c){S.ex=c.dataset.e;msg('');prefill();render();return}
+  const h=t.closest('[data-h]');if(h){S.hx=h.dataset.h;render();return}
+  const sx=t.closest('[data-sx]');if(sx){S.sx=sx.dataset.sx;S.pbt=null;render();return}
+  const pt=t.closest('[data-pbt]');if(pt){S.pbt=pt.dataset.pbt;render();return}
+  const up=t.closest('[data-usepb]');if(up){const k=up.dataset.usepb,l=pbCand(k,D.rows.filter(x=>x.e===S.sx));savePB({d:l.d,e:S.sx,t:k,w:k==='1rm'?l.w:0,r:k==='1rm'?1:l.r},up);return}
+  const d=t.closest('[data-del]');if(d){S.sets.splice(+d.dataset.del,1);renderSets()}
+});
+$('newex').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const n=$('exname').value.trim().replace(/\s+/g,' ');if(!n)return;
+  const hit=D.ex.find(x=>x.toLowerCase()===n.toLowerCase());
+  const done=()=>{S.ex=hit||n;$('exname').value='';$('newex').hidden=true;msg('');prefill();render()};
+  if(hit)return done();
+  api('addExercise',n).then(list=>{D.ex=list;done()}).catch(err=>msg('Kunde inte lägga till övningen: '+err,true));
+});
+$('sets').addEventListener('input',ev=>{
+  const t=ev.target;if(!t.dataset.k)return;
+  S.sets[+t.dataset.i][t.dataset.k]=t.value.replace(',','.');
+});
+$('addSet').onclick=()=>{const l=S.sets[S.sets.length-1];S.sets.push({w:l?l.w:'',r:l?l.r:''});renderSets()};
+$('logd').addEventListener('change',()=>{msg('');prefill();renderSets()});
+$('save').onclick=()=>{
+  if(S.busy)return;
+  const ok=S.sets.map(s=>({w:String(s.w).trim()===''?NaN:parseFloat(s.w),r:parseInt(s.r,10)})).filter(s=>s.w>=0&&s.r>0);
+  if(!ok.length)return msg('Fyll i vikt och reps för minst ett set.',true);
+  const today=iso(new Date()),day=$('logd').value||today,b=$('save');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return msg('Välj ett giltigt datum.',true);
+  if(day>today)return msg('Datumet kan inte vara i framtiden.',true);
+  S.busy=true;b.disabled=true;b.textContent='Sparar …';
+  api('saveSets',{d:day,e:S.ex,sets:ok}).then(saved=>{
+    const before=['1rm','max'].map(t=>pbOf(S.ex,t));
+    D.rows.push(...saved);
+    const hit=['1rm','max'].map((t,i)=>[before[i],pbCand(t,saved),t]).find(([p,c,t])=>p&&c&&(t==='1rm'?better(c,p):!(p.w>0)&&betterReps(c,p)));
+    msg(`Sparat! ${saved.length} set i ${S.ex}${day!==today?', '+nice(day)+' '+day.slice(0,4):''}.`+(hit?` Det här slår ditt PB (${fmtPB(hit[0])}). Spara det under Statistik.`:''));
+    renderLast();
+  }).catch(err=>msg('Kunde inte spara: '+err+' Försök igen.',true)).finally(()=>{S.busy=false;b.disabled=false;b.textContent='Spara'});
+};
+function savePB(p,btn){
+  if(S.busy)return;S.busy=true;if(btn)btn.disabled=true;
+  api('savePB',p).then(saved=>{D.pb.push(saved);S.pbt=null;render()})
+    .catch(err=>{const e=$('pberr');if(e){e.hidden=false;e.textContent='Kunde inte spara PB: '+err}})
+    .finally(()=>{S.busy=false;if(btn)btn.disabled=false});
+}
+document.addEventListener('submit',ev=>{
+  if(ev.target.id!=='pbform')return;
+  ev.preventDefault();
+  const d=$('pbd').value,kgMode=!!$('pbw'),tp=S.pbt||(isBW(S.sx)?'max':'1rm');
+  const w2=$('pbw2')?$('pbw2').value.trim().replace(',','.'):'';
+  const w=kgMode?parseFloat($('pbw').value.trim().replace(',','.')):(w2===''?0:parseFloat(w2)),r=kgMode?1:parseInt($('pbr').value,10);
+  if(!kgMode&&!(w>=0)){const e=$('pberr');e.hidden=false;e.textContent='Vikten måste vara ett tal, eller lämnas tom.';return}
+  if(!(kgMode?w>0:r>0)||!/^\d{4}-\d{2}-\d{2}$/.test(d)){const e=$('pberr');e.hidden=false;e.textContent=kgMode?'Fyll i vikt och datum.':'Fyll i antal reps och datum.';return}
+  savePB({d,e:S.sx,t:tp,w,r},$('pbsave'));
+});
+
+function show(view){
+  $('setup').hidden=view!=='setup';$('loading').hidden=view!=='loading';
+  ['log','person','stats'].forEach(id=>{if(view!=='app')$(id).hidden=true});
+  $('foot').hidden=view!=='app';document.querySelector('.seg').hidden=view!=='app';
+}
+function start(data){
+  const td=iso(new Date());$('logd').value=td;$('logd').max=td;
+  D=data;S.ex=S.ex&&D.ex.includes(S.ex)?S.ex:(D.ex[0]||'');show('app');prefill();render();
+}
+function load(){
+  show('loading');$('loading').textContent='Hämtar dina pass …';
+  api('getData').then(start).catch(err=>{$('loading').textContent='Kunde inte hämta data: '+err+' Ladda om sidan.'});
+}
+$('setup').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const u=$('url').value.trim(),er=$('seterr'),b=$('connect');
+  if(!validUrl(u)){er.hidden=false;er.textContent='Länken ska börja med https://script.google.com/macros/s/ och sluta på /exec.';return}
+  er.hidden=true;b.disabled=true;b.textContent='Kopplar …';
+  api('getData',null,u).then(data=>{URL_=u;store.set(u);start(data)})
+    .catch(err=>{er.hidden=false;er.textContent='Det gick inte att koppla: '+err})
+    .finally(()=>{b.disabled=false;b.textContent='Koppla'});
+});
+$('relink').onclick=()=>{$('url').value=URL_;show('setup')};
+if(URL_)load();else show('setup');
+}
+</script>
+</body>
+</html>
